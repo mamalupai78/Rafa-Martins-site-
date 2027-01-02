@@ -1,0 +1,28 @@
+name: Extract site archive
+on:
+  push:
+    paths:
+      - "rafa-marttinz-com-nxgate.zip"
+      - ".github/workflows/extract-site.yml"
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract website files
+        run: |
+          unzip -o rafa-marttinz-com-nxgate.zip -d .
+          rm -f rafa-marttinz-com-nxgate.zip
+      - name: Commit extracted website
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Rafa Marttinz website files"
+            git push
+          fi
