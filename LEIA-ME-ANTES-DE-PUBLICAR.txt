@@ -1,0 +1,37 @@
+PROJETO RAFA MARTTINZ — VERCEL + NXGATE PIX
+
+O que já está preparado:
+- Site com identidade própria do Rafa Marttinz.
+- As três imagens recebidas incluídas em public/assets.
+- Checkout PIX com QR Code e copia-e-cola.
+- Endpoint de criação de cobrança na NxGate /v2/cobranca.
+- Webhook com validação HMAC (timestamp + corpo bruto).
+- Consulta do status do pedido.
+- Uma única conta recebedora: não há split_users.
+
+IMPORTANTE: a integração está implementada no código, mas NÃO fica ativa até você configurar os segredos e o banco. Não existe acesso à sua conta NxGate/Vercel/Supabase por este arquivo e não inseri sua chave no ZIP.
+
+PASSOS OBRIGATÓRIOS
+1) Crie um projeto no Supabase (gratuito) e abra SQL Editor.
+2) Cole o conteúdo de supabase-schema.sql e execute.
+3) Na Vercel, importe este repositório/projeto.
+4) Em Project Settings > Environment Variables, configure:
+   NXGATE_API_KEY = sua chave de produção NxGate (não compartilhe aqui)
+   NXGATE_WEBHOOK_SECRET = segredo HMAC da área API da NxGate
+   SUPABASE_URL = URL do projeto Supabase
+   SUPABASE_SERVICE_ROLE_KEY = chave service_role do Supabase (secreta)
+   SITE_URL = URL HTTPS final do site (ex.: https://seu-dominio.vercel.app)
+5) Faça redeploy após salvar as variáveis.
+6) No painel NxGate, confirme que a conta está aprovada e a chave tem permissão cashin (ou chave simples/full).
+7) Teste primeiro no sandbox com chave de teste e NXGATE_BASE_URL não é usado por este código (para sandbox, trocar temporariamente a URL fixa em api/create-payment.js para https://sandbox.nxgate.com.br e usar a chave de teste; o segredo HMAC no sandbox é a própria chave de teste).
+8) Depois do sandbox, restaure https://api.nxgate.com.br, configure credenciais de produção e faça um teste real de R$ 1,00.
+
+SEGURANÇA
+- Nunca coloque API key ou Supabase service role no index.html, GitHub ou mensagens.
+- Se uma chave já foi enviada em conversa, revogue-a e gere outra.
+- O webhook é validado com X-NXGate-Timestamp e X-NXGate-Signature e tolerância de 5 minutos.
+- O sistema marca o pedido como pago após webhook válido; não confia em retorno do navegador.
+- Este pacote não inclui gestão automática de entrega de conteúdo/assinatura. O estado pago é gravado; a entrega do acesso deve ser feita pelo responsável ou conectada ao seu sistema de membros.
+
+SUPORTE
+Se aparecer erro, envie apenas a mensagem de erro e um print sem mostrar chaves, tokens, CPF ou dados bancários.
